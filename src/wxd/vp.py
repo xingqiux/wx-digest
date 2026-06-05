@@ -20,8 +20,9 @@ class VPError(RuntimeError):
 
 
 class VoicePipelineClient:
-    def __init__(self, base_url: str, *, timeout: float = 60.0):
+    def __init__(self, base_url: str, *, timeout: float = 1800.0):
         self._client = httpx.Client(base_url=base_url, timeout=timeout)
+        self._completed_jobs: set[str] = set()
 
     def close(self) -> None:
         self._client.close()
@@ -46,6 +47,8 @@ class VoicePipelineClient:
             data = {"topic": topic, "mode": mode, "priority": "normal"}
             response = self._client.post("/api/jobs", files=files, data=data)
         payload = self._parse_json(response)
+        if payload.get("status") == "completed":
+            self._completed_jobs.add(payload["job_id"])
         return payload["job_id"], payload["recording_id"]
 
     def wait_for_completion(
@@ -56,6 +59,8 @@ class VoicePipelineClient:
         timeout: float = 600.0,
     ) -> dict[str, Any]:
         deadline = time.monotonic() + timeout
+        if job_id in self._completed_jobs:
+            return {"job_id": job_id, "status": "completed"}
         while True:
             response = self._client.get(f"/api/jobs/{job_id}")
             payload = self._parse_json(response)

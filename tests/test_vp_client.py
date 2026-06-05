@@ -45,6 +45,29 @@ def test_submit_audio(tmp_path: Path):
 
 
 @respx.mock
+def test_submit_audio_tracks_synchronous_completion(tmp_path: Path):
+    wav = tmp_path / "voice_1.wav"
+    wav.write_bytes(b"RIFF....fakewav....")
+
+    respx.post(f"{BASE}/api/jobs").mock(
+        return_value=httpx.Response(
+            201,
+            json={
+                "job_id": "job-123",
+                "recording_id": "20260420_wx_voice_1",
+                "status": "completed",
+                "status_url": "/api/jobs/job-123",
+                "events_url": "/api/jobs/job-123/events",
+            },
+        )
+    )
+    with VoicePipelineClient(BASE) as client:
+        job_id, _ = client.submit_audio(wav, topic="wx_voice_1")
+        result = client.wait_for_completion(job_id, poll_interval=0.0)
+    assert result["status"] == "completed"
+
+
+@respx.mock
 def test_wait_for_completion_polls():
     route = respx.get(f"{BASE}/api/jobs/job-123")
     route.side_effect = [
