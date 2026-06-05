@@ -12,17 +12,18 @@ wx-digest  ──HTTP──►  WeFlow        :5031   解密 + silk→wav
 ## 前置
 
 1. **WeFlow** 桌面端运行，设置里开启 "API 服务" 并复制 Access Token
-2. **voice-pipeline** 起服务（在 `~/proj/voice-pipeline/`）：
-   ```sh
-   redis-server &                                                   # 需要一次
-   celery -A vp.worker.celery_app worker -Q pipeline --loglevel=info &
-   uvicorn vp.service.app:app --port 8000 &
-   ```
+2. **Docker Desktop** 运行（用来跑 redis）
 3. 配 `.env`：
    ```sh
    cp .env.example .env
    # 填入 WEFLOW_TOKEN
    ```
+4. 一键起依赖服务：
+   ```sh
+   make up            # redis(docker) + celery + uvicorn
+   make status        # 四项都 UP 就绪
+   ```
+   其他命令见 `make help`。
 
 ## 安装 & 使用
 
