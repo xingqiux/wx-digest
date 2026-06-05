@@ -90,6 +90,37 @@ def test_iter_messages_paginates():
 
 
 @respx.mock
+def test_iter_messages_requests_image_media_by_default():
+    route = respx.get(f"{BASE}/api/v1/messages").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "success": True,
+                "talker": "wxid_a",
+                "count": 1,
+                "hasMore": False,
+                "messages": [
+                    {
+                        "localId": 4,
+                        "localType": 3,
+                        "createTime": 103,
+                        "content": "[图片]",
+                        "mediaType": "image",
+                        "mediaUrl": "http://test-weflow/api/v1/media/wxid_a/images/image_4.jpg",
+                    }
+                ],
+            },
+        )
+    )
+    with make_client() as client:
+        all_msgs = list(client.iter_messages("wxid_a", include_voice=False))
+    assert route.calls[0].request.url.params["media"] == "1"
+    assert route.calls[0].request.url.params["image"] == "1"
+    assert route.calls[0].request.url.params["voice"] == "0"
+    assert all_msgs[0].is_image
+
+
+@respx.mock
 def test_http_error_raises():
     respx.get(f"{BASE}/api/v1/sessions").mock(return_value=httpx.Response(401, text="unauthorized"))
     with make_client() as client, pytest.raises(WeFlowError):

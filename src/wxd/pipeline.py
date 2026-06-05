@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlparse
 
 from wxd.cache import TranscriptCache
 from wxd.config import Settings
@@ -19,6 +20,7 @@ class ExportResult:
     out_path: Path
     total_messages: int
     voice_messages: int
+    image_messages: int
     transcribed: int
 
 
@@ -37,11 +39,14 @@ def export_session(
         member_lookup = _build_member_lookup(weflow, talker)
 
         messages: list[Message] = list(
-            weflow.iter_messages(talker, start=start, end=end, include_voice=transcribe)
+            weflow.iter_messages(talker, start=start, end=end, include_voice=transcribe, include_image=True)
         )
 
         voice_msgs = [m for m in messages if m.is_voice]
+        image_msgs = [m for m in messages if m.is_image]
         transcribed_count = 0
+
+        _download_images(weflow, image_msgs, out_path)
 
         if transcribe and voice_msgs:
             cache = TranscriptCache(settings.cache_dir)
@@ -72,8 +77,30 @@ def export_session(
         out_path=out_path,
         total_messages=len(messages),
         voice_messages=len(voice_msgs),
+        image_messages=len(image_msgs),
         transcribed=transcribed_count,
     )
+
+
+def _download_images(weflow: WeFlowClient, image_msgs: list[Message], out_path: Path) -> None:
+    assets_dir = out_path.with_suffix("")
+    assets_dir = assets_dir.parent / f"{assets_dir.name}.assets"
+    for msg in image_msgs:
+        if not msg.media_url:
+            continue
+        suffix = _image_suffix(msg)
+        filename = f"image_{msg.local_id}{suffix}"
+        dest = assets_dir / filename
+        weflow.download_media(msg.media_url, dest)
+        msg.media_markdown_path = f"{assets_dir.name}/{filename}"
+
+
+def _image_suffix(msg: Message) -> str:
+    filename = msg.media_file_name or Path(urlparse(msg.media_url or "").path).name
+    suffix = Path(filename).suffix.lower()
+    if suffix in {".jpg", ".jpeg", ".png", ".gif", ".webp"}:
+        return suffix
+    return ".jpg"
 
 
 def _resolve_talker_display(weflow: WeFlowClient, talker: str) -> str:

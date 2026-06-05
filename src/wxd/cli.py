@@ -81,6 +81,7 @@ def export(
     console.print(
         f"[green]导出完成:[/green] {result.out_path}\n"
         f"消息 {result.total_messages} 条，语音 {result.voice_messages} 条，"
+        f"图片 {result.image_messages} 条，"
         f"转写 {result.transcribed} 条"
     )
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class Contact(BaseModel):
@@ -40,9 +40,21 @@ class Message(BaseModel):
     media_file_name: str | None = Field(default=None, alias="mediaFileName")
 
     transcribed_text: str | None = None
+    media_markdown_path: str | None = None
 
     model_config = {"populate_by_name": True, "extra": "ignore"}
+
+    @field_validator("server_id", mode="before")
+    @classmethod
+    def _coerce_server_id(cls, v: object) -> str | None:
+        if v is None or v == "":
+            return None
+        return str(v)
 
     @property
     def is_voice(self) -> bool:
         return self.local_type == 34
+
+    @property
+    def is_image(self) -> bool:
+        return self.local_type == 3 or self.media_type == "image"

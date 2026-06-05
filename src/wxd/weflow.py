@@ -59,6 +59,7 @@ class WeFlowClient:
         start: str | None = None,
         end: str | None = None,
         include_voice: bool = True,
+        include_image: bool = True,
         page_size: int = 1000,
     ) -> Iterator[Message]:
         offset = 0
@@ -72,10 +73,10 @@ class WeFlowClient:
                 params["start"] = start
             if end:
                 params["end"] = end
-            if include_voice:
+            if include_voice or include_image:
                 params["media"] = 1
-                params["voice"] = 1
-                params["image"] = 0
+                params["voice"] = 1 if include_voice else 0
+                params["image"] = 1 if include_image else 0
                 params["video"] = 0
                 params["emoji"] = 0
             payload = self._get_json("/api/v1/messages", params)
