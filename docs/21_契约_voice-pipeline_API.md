@@ -30,4 +30,4 @@ wx-digest 简单轮询：`completed/partial` → 成功；`failed` → 抛 `VPEr
 
 ## 参考实现
 
-`src/vp/cli/main.py:325-461` 的 `run_remote` / `wait_for_remote_job` / `parse_service_response` / `guess_audio_content_type` 已经把整套走通过，wx-digest 的 `vp.py` 直接照抄结构。
+`src/vp/cli/main.py:325-461` 的 `run_remote` / `wait_for_remote_job` / `parse_service_response` / `guess_audio_content_type` 已经把整套走通过，wx-digest 的 `src/vp.ts` 沿用同一套接口语义。

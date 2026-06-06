@@ -28,14 +28,16 @@ wx-digest  ──HTTP──►  WeFlow        :5031   解密 + silk→wav
 ## 安装 & 使用
 
 ```sh
-uv sync
+pnpm install
+pnpm build
+pnpm link --global
 
 # 列联系人 / 会话
-uv run wxd contacts --keyword 张
-uv run wxd sessions --keyword 项目群
+wxd contacts --keyword 张
+wxd sessions --keyword 项目群
 
 # 导出（语音会转文字，结果内联到 Markdown）
-uv run wxd export wxid_xxx \
+wxd export wxid_xxx \
   --start 20260401 --end 20260420 \
   --transcribe \
   --out ~/Desktop/chat.md
@@ -52,20 +54,21 @@ uv run wxd export wxid_xxx \
 ## 2026-04-15 周三
 
 **10:32** 张三
-> 你好
+你好
 
 **10:33** 张三
-> 🎤 明天下午三点开会
+🎤 明天下午三点开会
 
 **10:35** 我
-> 收到
+收到
 ```
 
 ## 开发
 
 ```sh
-uv run pytest
-uv run ruff check src tests
+pnpm test
+pnpm build
+pnpm link --global
 ```
 
 ## 边界（v1）

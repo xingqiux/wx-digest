@@ -15,8 +15,8 @@ help:
 	@echo "  make clean-cache  清空转写缓存（强制重跑 ASR）"
 	@echo ""
 	@echo "日常使用："
-	@echo "  uv run wxd contacts --keyword 张"
-	@echo "  uv run wxd export wxid_xxx --start 20260418 --transcribe --out ~/Desktop/chat.md"
+	@echo "  wxd contacts --keyword 张"
+	@echo "  wxd export wxid_xxx --start 20260418 --transcribe --out ~/Desktop/chat.md"
 
 up:
 	@mkdir -p $(LOG_DIR)
@@ -74,7 +74,7 @@ logs:
 	tail -f $(LOG_DIR)/celery.log $(LOG_DIR)/uvicorn.log $(LOG_DIR)/weflow.log
 
 test:
-	uv run pytest
+	pnpm test
 
 clean-cache:
 	@rm -f ~/.cache/wx-digest/transcripts.db && echo "✓ 转写缓存已清"
